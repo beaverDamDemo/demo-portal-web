@@ -1,0 +1,198 @@
+<section class="radio-page">
+  <!-- ===== Header ===== -->
+  <header class="radio-header">
+    <div class="title-block">
+      <h2>
+        <mat-icon aria-hidden="true">radio</mat-icon>
+        Tank Radio
+      </h2>
+      <p class="subtitle">Live WW2 radio chatter. You are company HQ, callsign <strong>Hammer 6</strong>.</p>
+    </div>
+
+    <div class="controls">
+      <div [class]="'status status-' + status()" role="status" aria-live="polite">
+        <span class="status-light" aria-hidden="true"></span>
+        <span class="status-text">
+          @switch (status()) {
+          @case ('connected') { <span class="status-label">On air</span> }
+          @case ('reconnecting') { <span class="status-label">Reconnecting…</span> }
+          @default {
+          <span class="status-label">Connecting…</span>
+          <span class="status-hint">Waking the server can take up to a minute</span>
+          }
+          }
+        </span>
+      </div>
+
+      <button type="button" class="sound-btn" [class.on]="soundOn()" (click)="toggleSound()" [attr.aria-pressed]="soundOn()"
+        [title]="soundOn() ? 'Mute the radio static' : 'Play a short radio static on new messages'">
+        <mat-icon aria-hidden="true">{{ soundOn() ? 'volume_up' : 'volume_off' }}</mat-icon>
+        <span>Sound {{ soundOn() ? 'on' : 'off' }}</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- ===== Sidebar ===== -->
+    <aside class="sidebar">
+      <section class="panel" aria-labelledby="channels-heading">
+        <div class="panel-head">
+          <h3 id="channels-heading">Channels</h3>
+          <button type="button" class="link-btn" (click)="selectAllChannels()"
+            [disabled]="selectedChannels().length === channels.length">Select all</button>
+        </div>
+        <div class="channel-list">
+          @for (channel of channels; track channel) {
+          <button type="button" [class]="'channel ch-' + channel" [class.on]="isSelected(channel)"
+            [attr.aria-pressed]="isSelected(channel)" [disabled]="isLastSelected(channel)"
+            [title]="isLastSelected(channel) ? 'At least one channel must stay on' : channelInfo[channel].description"
+            (click)="toggleChannel(channel)">
+            <span class="channel-check" aria-hidden="true">
+              <mat-icon>{{ isSelected(channel) ? 'check' : '' }}</mat-icon>
+            </span>
+            <span class="channel-body">
+              <span class="channel-name">{{ channelInfo[channel].label }}</span>
+              <span class="channel-desc">{{ channelInfo[channel].description }}</span>
+            </span>
+            @if (isSelected(channel)) {
+            <span class="channel-count" [attr.aria-label]="channelCounts()[channel] + ' messages'">{{ channelCounts()[channel] }}</span>
+            }
+          </button>
+          }
+        </div>
+      </section>
+
+      <section class="panel waiting" [class.has-items]="awaitingAck().length > 0" aria-labelledby="waiting-heading">
+        <div class="panel-head">
+          <h3 id="waiting-heading">Waiting for you</h3>
+          <span class="waiting-actions">
+            @if (awaitingAck().length > 0) {
+            <button type="button" class="link-btn waiting-next" (click)="scrollToMessage(awaitingAck()[0].id)">
+              Next<mat-icon aria-hidden="true">chevron_right</mat-icon>
+            </button>
+            }
+            <span class="waiting-count">{{ awaitingAck().length }}</span>
+          </span>
+        </div>
+        @if (awaitingAck().length === 0) {
+        <p class="panel-note">Nothing to acknowledge. Messages addressed to Hammer 6 will show up here.</p>
+        } @else {
+        <ul class="waiting-list">
+          @for (m of awaitingAck(); track m.id) {
+          <li>
+            <button type="button" class="waiting-item" (click)="scrollToMessage(m.id)">
+              <span [class]="'callsign ' + unitClass(m.from.callsign)">{{ m.from.callsign }}</span>
+              <span class="waiting-text">{{ m.text }}</span>
+            </button>
+          </li>
+          }
+        </ul>
+        }
+      </section>
+
+      <details class="panel legend">
+        <summary>How it works</summary>
+        <ul>
+          <li><span class="legend-swatch for-you"></span>Outlined messages are for you. Press <strong>Roger</strong> to acknowledge, and HQ replies on the net.</li>
+          <li><span class="legend-swatch you"></span>Tinted messages are your own replies (You, HQ).</li>
+          <li><span class="legend-swatch urgent"></span>Red edge: urgent. <span class="legend-swatch priority inline"></span>Amber edge: priority.</li>
+          <li>Everyone hears the same battle, so other visitors may acknowledge before you do.</li>
+        </ul>
+        <dl class="legend-channels">
+          @for (channel of channels; track channel) {
+          <div [class]="'ch-' + channel">
+            <dt>{{ channelInfo[channel].label }}</dt>
+            <dd>{{ channelInfo[channel].description }}</dd>
+          </div>
+          }
+        </dl>
+      </details>
+    </aside>
+
+    <!-- ===== Log ===== -->
+    <div class="log-panel">
+      <div class="log-head">
+        <div class="log-title">
+          <span class="log-label">Radio net</span>
+          @if (currentScenario(); as scenario) {
+          <span class="log-scenario">{{ scenario }}</span>
+          }
+        </div>
+        @if (messages().length > 0) {
+        <span class="live-state" [class.paused]="showJumpToLatest()">
+          {{ showJumpToLatest() ? 'Auto-scroll paused' : 'Following live' }}
+        </span>
+        }
+      </div>
+
+      <ol class="log" #log (scroll)="onLogScroll()" aria-label="Radio log">
+        @for (row of rows(); track row.key) {
+        @if (row.kind === 'divider') {
+        <li class="divider" role="separator"><span>{{ row.title }}</span></li>
+        } @else {
+        @let m = row.message;
+        <li class="msg" [id]="'radio-msg-' + m.id" [class.urgent]="m.priority === 'urgent'"
+          [class.priority]="m.priority === 'priority'" [class.hq-reply]="m.source === 'listener'"
+          [class.for-you]="m.requiresAck && !m.acknowledged" [class.flash]="highlightedId() === m.id">
+          <time class="time" [attr.datetime]="m.timestamp">{{ m.timestamp | date: 'HH:mm:ss' }}</time>
+
+          <div class="msg-body">
+            <div class="meta">
+              @if (m.source === 'listener') {
+              <span class="callsign you">You (HQ)</span>
+              } @else {
+              <span [class]="'callsign ' + unitClass(m.from.callsign)">{{ m.from.callsign }}</span>
+              <span class="role">{{ m.from.role }}</span>
+              }
+              <span class="to"><span aria-hidden="true">→</span><span class="sr-only">to</span> {{ m.to }}</span>
+              <span class="tags">
+                @if (m.priority !== 'routine') {
+                <span class="tag tag-{{ m.priority }}">{{ m.priority }}</span>
+                }
+                <span [class]="'tag channel-tag ch-' + m.channel" [title]="channelInfo[m.channel].description">
+                  {{ channelInfo[m.channel].label }}
+                </span>
+              </span>
+            </div>
+
+            <p class="text">{{ displayText(m) }}</p>
+
+            @if (m.requiresAck) {
+            <div class="ack">
+              @if (m.acknowledged) {
+              <span class="ack-done"><mat-icon aria-hidden="true">check_circle</mat-icon> Acknowledged</span>
+              } @else {
+              <span class="for-you-label">For you</span>
+              <button mat-flat-button type="button" class="ack-btn"
+                [disabled]="pendingAcks().has(m.id) || status() !== 'connected'" (click)="acknowledge(m)">
+                <mat-icon aria-hidden="true">check</mat-icon>
+                {{ pendingAcks().has(m.id) ? 'Sending…' : 'Roger' }}
+              </button>
+              }
+            </div>
+            }
+          </div>
+        </li>
+        }
+        } @empty {
+        <li class="empty">
+          <mat-icon aria-hidden="true">{{ status() === 'connected' ? 'hearing' : 'settings_input_antenna' }}</mat-icon>
+          @if (status() === 'connected') {
+          <p><strong>Listening…</strong><br />The battle begins in a few seconds.</p>
+          } @else {
+          <p><strong>Tuning in to the radio net…</strong><br />The first connection can take up to a minute while the
+            server wakes up.</p>
+          }
+        </li>
+        }
+      </ol>
+
+      @if (showJumpToLatest()) {
+      <button type="button" class="jump" (click)="jumpToLatest()">
+        <mat-icon aria-hidden="true">arrow_downward</mat-icon>
+        {{ newWhileAway() > 0 ? newWhileAway() + ' new' : 'Back to live' }}
+      </button>
+      }
+    </div>
+  </div>
+</section>

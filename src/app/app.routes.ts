@@ -21,8 +21,13 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/ljubljana-venice-to-thailand-component/ljubljana-venice-to-thailand-component').then(m => m.LjubljanaVeniceToThailandComponent),
   },
   {
+    path: 'tank-radio',
+    loadComponent: () => import('./pages/tank-radio/tank-radio').then((m) => m.TankRadioComponent),
+  },
+  {
+    // Old "Socket example" URL, kept so existing links still work
     path: 'pilot-tower-sockets',
-    loadComponent: () => import('./pages/pilot-tower-sockets/pilot-tower-sockets').then((m) => m.PilotTowerSockets),
+    redirectTo: 'tank-radio',
   },
   {
     path: 'profile',

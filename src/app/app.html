@@ -14,9 +14,9 @@
           [routerLinkActiveOptions]="{ exact: true }">
           Fly to TH
         </button>
-        <button mat-stroked-button routerLink="/pilot-tower-sockets" routerLinkActive="active-link"
+        <button mat-stroked-button routerLink="/tank-radio" routerLinkActive="active-link"
           [routerLinkActiveOptions]="{ exact: true }">
-          Socket example
+          Tank radio
         </button>
 
         @if (authService.currentUserSig() === null) {
@@ -64,9 +64,9 @@
             [routerLinkActiveOptions]="{ exact: true }">
             <mat-icon>flight</mat-icon><span>Fly to TH</span>
           </a>
-          <a mat-menu-item routerLink="/pilot-tower-sockets" routerLinkActive="active-menu-item"
+          <a mat-menu-item routerLink="/tank-radio" routerLinkActive="active-menu-item"
             [routerLinkActiveOptions]="{ exact: true }">
-            <mat-icon>cable</mat-icon><span>Socket example</span>
+            <mat-icon>radio</mat-icon><span>Tank radio</span>
           </a>
           @if (authService.currentUserSig() === null) {
           <a mat-menu-item routerLink="/login" routerLinkActive="active-menu-item"
