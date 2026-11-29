@@ -1,72 +1,410 @@
-// Consistent with other pages
 :host {
   display: block;
   padding: 2rem 1rem;
+
+  // Page palette, mapped onto the Material theme so light/dark mode both work
+  --fp-surface: var(--mat-sys-surface-container-lowest, #fff);
+  --fp-surface-alt: var(--mat-sys-surface-container, #f3f4f6);
+  --fp-on-surface: var(--mat-sys-on-surface, #111827);
+  --fp-muted: var(--mat-sys-on-surface-variant, #6b7280);
+  --fp-outline: var(--mat-sys-outline-variant, #e5e7eb);
+  --fp-primary: var(--mat-sys-primary, #0891b2);
+  --fp-primary-soft: var(--mat-sys-primary-container, #cffafe);
+  --fp-on-primary-soft: var(--mat-sys-on-primary-container, #164e63);
 }
 
-.ljubljana-venice-to-thailand-root {
+.flights-page {
+  max-width: 900px;
+  margin: 0 auto;
+  color: var(--fp-on-surface);
+}
+
+/* ---------- Hero ---------- */
+// Fixed deep teal -> sunset gradient (not theme-driven) so white text always has strong contrast
+.hero {
   position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.75rem 2rem;
+  margin-bottom: 1.5rem;
+  border-radius: 16px;
+  color: #fff;
+  background:
+    radial-gradient(circle at 88% 15%, rgb(255 255 255 / 0.16), transparent 45%),
+    linear-gradient(120deg, #0e5a6b 0%, #0b7285 45%, #c2410c 100%);
+  box-shadow: 0 12px 30px -14px rgb(14 90 107 / 0.7);
+
+  h2 {
+    margin: 0.15rem 0 0;
+    font-size: 1.9rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
 }
 
-h2 {
-  font-size: 1.5rem;
-  font-weight: bold;
-  margin-bottom: 1.5rem;
-  // color: #1a202c;
+.eyebrow {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+
+.subtitle {
+  margin: 0.35rem 0 0;
+  opacity: 0.9;
+}
+
+.hero-icon {
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  font-size: 72px;
+  opacity: 0.35;
+  transform: rotate(-8deg);
+}
+
+/* ---------- List & card ---------- */
+.flight-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
 }
 
 .flight-card {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 0.5rem;
-  box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.04);
-  padding: 1.5rem;
-  margin-bottom: 1.5rem;
-  transition: box-shadow 0.2s;
-}
+  background: var(--fp-surface);
+  border: 1px solid var(--fp-outline);
+  border-radius: 14px;
+  padding: 1.25rem 1.5rem;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 14px -6px rgb(0 0 0 / 0.08);
+  transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
 
-.flight-card-active {
-  border-color: #0891b2;
-  box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.2), 0 6px 18px rgba(8, 145, 178, 0.16);
-}
-
-.flight-card:hover {
-  box-shadow: 0 4px 16px 0 rgba(0, 0, 0, 0.10);
-}
-
-:host-context(html.dark-mode) {
-  .flight-card {
-    background: #0f1720;
-    border-color: #374151;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
-    color: #e5e7eb;
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 2px 4px rgb(0 0 0 / 0.05), 0 12px 28px -10px rgb(0 0 0 / 0.18);
   }
 
-  .flight-card-active {
-    border-color: #0891b2;
-    box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.12), 0 6px 18px rgba(0, 0, 0, 0.6);
-  }
-
-  .flight-card:hover {
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.7);
+  &.open {
+    border-color: var(--fp-primary);
   }
 }
 
-ul {
-  margin: 0.5rem 0 0 1.5rem;
-  // color: #374151;
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
 }
 
-.text-red-600 {
-  color: #dc2626;
+.airline {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
 }
 
+.airline-badge {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  background: var(--fp-primary-soft);
+  color: var(--fp-on-primary-soft);
+}
+
+.airline-name {
+  font-weight: 600;
+}
+
+.flight-no {
+  font-size: 0.85rem;
+  color: var(--fp-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  background: var(--fp-surface-alt);
+  color: var(--fp-muted);
+
+  mat-icon {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+  }
+}
+
+/* ---------- Route ---------- */
+.route {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(80px, 1.2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+}
+
+.endpoint {
+  min-width: 0;
+
+  &.arrival {
+    text-align: right;
+  }
+}
+
+.iata {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.airport {
+  margin-top: 0.3rem;
+  font-size: 0.85rem;
+  color: var(--fp-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.time {
+  margin-top: 0.6rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.date {
+  font-size: 0.8rem;
+  color: var(--fp-muted);
+}
+
+.path {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--fp-primary);
+
+  .line {
+    flex: 1;
+    border-top: 2px dashed var(--fp-outline);
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 2px solid var(--fp-primary);
+    flex-shrink: 0;
+  }
+
+  .plane {
+    transform: rotate(90deg);
+    flex-shrink: 0;
+  }
+}
+
+/* ---------- Details ---------- */
+.details-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 1.25rem;
+  padding: 0.6rem 0 0;
+  border: none;
+  border-top: 1px dashed var(--fp-outline);
+  background: none;
+  color: var(--fp-primary);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+
+  .chevron {
+    transition: transform 0.2s ease;
+  }
+
+  &[aria-expanded="true"] .chevron {
+    transform: rotate(180deg);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--fp-primary);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 1rem;
+  animation: reveal 0.2s ease;
+}
+
+.spec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 0.6rem;
+}
+
+.spec {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 10px;
+  background: var(--fp-surface-alt);
+
+  mat-icon {
+    color: var(--fp-primary);
+    flex-shrink: 0;
+  }
+}
+
+.spec-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--fp-muted);
+}
+
+.spec-value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- States ---------- */
+.state-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  border-radius: 14px;
+  border: 1px dashed var(--fp-outline);
+  background: var(--fp-surface);
+  color: var(--fp-muted);
+
+  mat-icon {
+    width: 48px;
+    height: 48px;
+    font-size: 48px;
+    color: var(--fp-primary);
+  }
+
+  p {
+    margin: 0;
+    max-width: 40ch;
+  }
+
+  &.error mat-icon {
+    color: var(--mat-sys-error, #dc2626);
+  }
+}
+
+.skeleton {
+  pointer-events: none;
+}
+
+.sk {
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--fp-surface-alt) 25%, var(--fp-outline) 50%, var(--fp-surface-alt) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite linear;
+}
+
+.sk-line {
+  height: 14px;
+}
+
+.sk-short {
+  width: 40%;
+  margin-bottom: 1.25rem;
+}
+
+.sk-route {
+  height: 64px;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flight-card,
+  .details,
+  .sk,
+  .chevron {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------- Small screens ---------- */
 @media (max-width: 600px) {
+  :host {
+    padding: 1rem 0.5rem;
+  }
+
+  .hero {
+    padding: 1.25rem;
+
+    h2 {
+      font-size: 1.4rem;
+    }
+  }
+
+  .hero-icon {
+    width: 48px;
+    height: 48px;
+    font-size: 48px;
+  }
+
   .flight-card {
     padding: 1rem;
   }
 
-  h2 {
-    font-size: 1.1rem;
+  .route {
+    grid-template-columns: minmax(0, 1fr) 32px minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+
+  .path .line,
+  .path .dot {
+    display: none;
+  }
+
+  .iata {
+    font-size: 1.5rem;
+  }
+
+  .airport {
+    white-space: normal;
   }
 }

@@ -131,15 +131,6 @@ html.dark-mode ul {
   color: #d1d5db;
 }
 
-html.dark-mode .aircraft-metadata-dialog {
-  --dialog-bg: #23272e;
-  --dialog-fg: #e5e7eb;
-  --dialog-border: #444b55;
-  color: var(--dialog-fg);
-  background: var(--dialog-bg);
-  border-color: var(--dialog-border);
-}
-
 .danger-btn {
   /* mat-flat-button */
   --mdc-filled-button-container-color: #c0392b !important;

@@ -1,26 +1,41 @@
 .aircraft-metadata-dialog {
-  background: #fff;
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  padding: 1rem;
-  min-width: 220px;
-  position: absolute;
-  top: calc(100% - 1rem);
-  left: 1rem;
-  z-index: 1000;
+  padding: 0.9rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--mat-sys-outline-variant, #e5e7eb);
+  color: var(--mat-sys-on-surface, #111827);
 }
 
 h3 {
-  margin-top: 0;
+  margin: 0 0 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--mat-sys-on-surface-variant, #6b7280);
 }
 
-ul {
+dl {
   margin: 0;
-  padding: 0;
-  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  column-gap: 1.5rem;
 }
 
-li {
-  margin-bottom: 0.5rem;
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--mat-sys-outline-variant, #f1f1f1);
+}
+
+dt {
+  color: var(--mat-sys-on-surface-variant, #6b7280);
+}
+
+dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
 }
