@@ -1,82 +1,110 @@
-@if (loading()) {
-<div>Loading flights...</div>
-} @else if (error()) {
-<div class="text-red-600">{{ error() }}</div>
-} @else {
-<h2>Flights to Thailand</h2>
-
-@for (flight of flights(); track flight.flight.number) {
-<div class="ljubljana-venice-to-thailand-root">
-  <div class="flight-card mb-6 p-4 border rounded shadow" [class.flight-card-active]="
-          hoveredAircraft() === (flight.aircraftMetadata || flight.aircraft)
-        " (mouseenter)="
-          showAircraftMetadata(
-            flight.aircraftMetadata || flight.aircraft,
-            $event
-          )
-        " (mouseleave)="hideAircraftMetadata()">
-    <div>
-      <strong>Flight:</strong> {{ flight.flight.number }} ({{
-      flight.airline.name
-      }})
+<section class="flights-page">
+  <header class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">Ljubljana · Venice <span aria-hidden="true">→</span> Thailand</p>
+      <h2>Flights to Thailand</h2>
+      @if (!loading() && !error() && flights().length > 0) {
+      <p class="subtitle">{{ flights().length }} scheduled {{ flights().length === 1 ? 'flight' : 'flights' }}</p>
+      }
     </div>
+    <mat-icon class="hero-icon" aria-hidden="true">flight_takeoff</mat-icon>
+  </header>
 
-    <div>
-      <strong>Departure:</strong>
-      {{ flight.departure.airport }} ({{ flight.departure.iata }}) at
-      {{ flight.departure.scheduled | date: "short" }}
+  @if (loading()) {
+  <div class="flight-list" aria-busy="true" aria-label="Loading flights">
+    @for (s of skeletons; track s) {
+    <div class="flight-card skeleton">
+      <div class="sk sk-line sk-short"></div>
+      <div class="sk sk-route"></div>
     </div>
-
-    <div>
-      <strong>Arrival:</strong>
-      {{ flight.arrival.airport }} ({{ flight.arrival.iata }}) at
-      {{ flight.arrival.scheduled | date: "short" }}
-    </div>
-
-    <!-- No status field in backend response, so remove or handle accordingly -->
-    <!-- <div><strong>Status:</strong> {{ flight.status }}</div> -->
-
-    @if (flight.aircraftSpecs) {
-    <h4 class="mt-2 mb-1">Aircraft Specs</h4>
-    <ul>
-      <li><strong>Model:</strong> {{ flight.aircraftSpecs.model }}</li>
-      <li>
-        <strong>Manufacturer:</strong>
-        {{ flight.aircraftSpecs.manufacturer }}
-      </li>
-      <li>
-        <strong>First Flight:</strong>
-        {{ flight.aircraftSpecs.first_flight }}
-      </li>
-      <li>
-        <strong>Capacity:</strong> {{ flight.aircraftSpecs.capacity }}
-      </li>
-      <li>
-        <strong>Range (km):</strong> {{ flight.aircraftSpecs.range_km }}
-      </li>
-      <li>
-        <strong>Engines:</strong> {{ flight.aircraftSpecs.engines }}
-      </li>
-      <li>
-        <strong>Length (m):</strong> {{ flight.aircraftSpecs.length_m }}
-      </li>
-      <li>
-        <strong>Wingspan (m):</strong>
-        {{ flight.aircraftSpecs.wingspan_m }}
-      </li>
-      <li>
-        <strong>Height (m):</strong> {{ flight.aircraftSpecs.height_m }}
-      </li>
-    </ul>
     }
   </div>
-  @if (
-  hoveredAircraft() &&
-  hoveredPosition() &&
-  hoveredAircraft() === (flight.aircraftMetadata || flight.aircraft)
-  ) {
-  <aircraft-metadata-dialog [aircraft]="hoveredAircraft()"></aircraft-metadata-dialog>
+  } @else if (error()) {
+  <div class="state-card error">
+    <mat-icon aria-hidden="true">cloud_off</mat-icon>
+    <p>{{ error() }}</p>
+    <button mat-stroked-button type="button" (click)="loadFlights()">Try again</button>
+  </div>
+  } @else if (flights().length === 0) {
+  <div class="state-card">
+    <mat-icon aria-hidden="true">travel_explore</mat-icon>
+    <p>No flights found right now. The backend may be waking up, so try again in a moment.</p>
+    <button mat-stroked-button type="button" (click)="loadFlights()">Refresh</button>
+  </div>
+  } @else {
+  <div class="flight-list">
+    @for (flight of flights(); track $index; let i = $index) {
+    <article class="flight-card" [class.open]="expanded()[i]">
+      <div class="card-head">
+        <div class="airline">
+          <span class="airline-badge" aria-hidden="true">{{ airlineInitials(flight.airline?.name) }}</span>
+          <div>
+            <div class="airline-name">{{ flight.airline?.name || 'Unknown airline' }}</div>
+            <div class="flight-no">Flight {{ flight.flight?.number }}</div>
+          </div>
+        </div>
+        @if (flight.aircraftSpecs?.model) {
+        <span class="chip">
+          <mat-icon aria-hidden="true">airplanemode_active</mat-icon>
+          {{ flight.aircraftSpecs.model }}
+        </span>
+        }
+      </div>
+
+      <div class="route">
+        <div class="endpoint">
+          <div class="iata">{{ flight.departure?.iata }}</div>
+          <div class="airport">{{ flight.departure?.airport }}</div>
+          <div class="time">{{ flight.departure?.scheduled | date: 'HH:mm' }}</div>
+          <div class="date">{{ flight.departure?.scheduled | date: 'EEE, d MMM' }}</div>
+        </div>
+
+        <div class="path" aria-hidden="true">
+          <span class="dot"></span>
+          <span class="line"></span>
+          <mat-icon class="plane">flight</mat-icon>
+          <span class="line"></span>
+          <span class="dot"></span>
+        </div>
+
+        <div class="endpoint arrival">
+          <div class="iata">{{ flight.arrival?.iata }}</div>
+          <div class="airport">{{ flight.arrival?.airport }}</div>
+          <div class="time">{{ flight.arrival?.scheduled | date: 'HH:mm' }}</div>
+          <div class="date">{{ flight.arrival?.scheduled | date: 'EEE, d MMM' }}</div>
+        </div>
+      </div>
+
+      @if (hasDetails(flight)) {
+      <button type="button" class="details-toggle" (click)="toggleDetails(i)" [attr.aria-expanded]="!!expanded()[i]">
+        <span>Aircraft details</span>
+        <mat-icon class="chevron" aria-hidden="true">expand_more</mat-icon>
+      </button>
+
+      @if (expanded()[i]) {
+      <div class="details">
+        @let tiles = specTiles(flight.aircraftSpecs);
+        @if (tiles.length > 0) {
+        <div class="spec-grid">
+          @for (t of tiles; track t.label) {
+          <div class="spec">
+            <mat-icon aria-hidden="true">{{ t.icon }}</mat-icon>
+            <div>
+              <div class="spec-label">{{ t.label }}</div>
+              <div class="spec-value">{{ t.value }}</div>
+            </div>
+          </div>
+          }
+        </div>
+        }
+        @if (flight.aircraftMetadata || flight.aircraft) {
+        <aircraft-metadata-dialog [aircraft]="flight.aircraftMetadata || flight.aircraft"></aircraft-metadata-dialog>
+        }
+      </div>
+      }
+      }
+    </article>
+    }
+  </div>
   }
-</div>
-}
-}
+</section>
