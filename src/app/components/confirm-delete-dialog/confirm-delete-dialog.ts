@@ -8,7 +8,6 @@ import { MatDialogModule } from '@angular/material/dialog';
   standalone: true,
   imports: [MatDialogModule, MatButtonModule],
   templateUrl: './confirm-delete-dialog.html',
-  styleUrl: './confirm-delete-dialog.scss',
 })
 export class ConfirmDeleteDialogComponent {
   constructor(
