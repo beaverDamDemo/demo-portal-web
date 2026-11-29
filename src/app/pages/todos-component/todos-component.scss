@@ -1,6 +1,7 @@
 :host {
-  --color-primary: #FF6666;
-  --color-primary-hover: #FF5E5E;
+  /* #B71C1C keeps white text at ~5.6:1 contrast (WCAG AA); the old #FF6666 was ~2.9:1 */
+  --color-primary: #B71C1C;
+  --color-primary-hover: #A31515;
   --color-text-on-primary: #FFF;
   --color-white: #FFF;
   --color-white-muted: rgba(255, 255, 255, 0.3);
@@ -14,17 +15,20 @@
   --space-sm: 1.3rem;
   --space-xs: 0.5rem;
   --input-height: 3rem;
+  --panel-pad-x: var(--space-lg);
+  --panel-margin-y: var(--space-xl);
+  --panel-shadow-offset: -20px;
   --ease-fast: 0.2s ease-out;
   --ease-fast-inout: 0.2s ease-in-out;
 }
 
 #todolist {
-  margin: var(--space-xl) auto;
-  padding: var(--space-md) var(--space-lg) var(--space-lg);
+  margin: var(--panel-margin-y) auto;
+  padding: var(--space-md) var(--panel-pad-x) var(--panel-pad-x);
   max-width: var(--container-max-width);
   background: var(--color-primary);
   color: var(--color-text-on-primary);
-  box-shadow: -20px -20px 0px 0px var(--color-shadow);
+  box-shadow: var(--panel-shadow-offset) var(--panel-shadow-offset) 0px 0px var(--color-shadow);
 
   h1 {
     font-weight: normal;
@@ -45,8 +49,9 @@
 
     li {
       display: flex;
-      margin: 0 -3rem 4px;
-      padding: 1.1rem 3rem;
+      margin: 0 0 4px;
+      padding: 0.9rem 1rem;
+      border-radius: 4px;
       justify-content: space-between;
       align-items: center;
       background: var(--color-overlay);
@@ -62,11 +67,14 @@
         transition: opacity var(--ease-fast);
       }
 
+      /* Done items: strike through instead of heavy dimming, so text stays readable */
       &.done {
-        color: #f3f3f3;
-
         .label {
-          opacity: 0.6;
+          opacity: 0.9;
+        }
+
+        .text-lg {
+          text-decoration: line-through;
         }
       }
 
@@ -190,17 +198,8 @@
 }
 
 :host-context(html.dark-mode) {
-  #todolist {
-    background: #163f3f;
-
-    button {
-      background: #163f3f;
-
-      &:hover {
-        background: #123737;
-      }
-    }
-  }
+  --color-primary: #163f3f;
+  --color-primary-hover: #123737;
 }
 
 /* Loader styles */
@@ -259,4 +258,28 @@
 
 .label {
   cursor: pointer;
+}
+#todolist ul li {
+  &.pending .label {
+    opacity: 0.6;
+    font-style: italic;
+  }
+
+  .btn-picto:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+#todolist ul {
+  margin-top: 0;
+}
+
+/* Small screens: tighter panel spacing so todo text gets the width */
+@media (max-width: 600px) {
+  :host {
+    --panel-pad-x: 1rem;
+    --panel-margin-y: 1rem;
+    --panel-shadow-offset: -8px;
+  }
 }

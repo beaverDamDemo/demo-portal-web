@@ -1,47 +1,47 @@
 <div class="todos-modern-root">
   <main>
-    <h2>Todos (modern)</h2>
-
-    <div class="add-container">
-      <button class="add-btn" (click)="openAddDialog($event)" (contextmenu)="openAddDialog($event)">+ Add Todo</button>
+    <div class="header">
+      <h2>Todos (modern)</h2>
+      <button type="button" class="add-btn" (click)="openAddDialog($event)">+ Add Todo</button>
     </div>
 
     @if (loading_sig()) {
-    <div>Loading todos…</div>
+    <div class="status">Loading todos…</div>
     }
 
     @if (todos_sig().length > 0) {
     <div class="cards">
-      @for (todo of todos_sig(); track $index) {
-      <article class="card">
+      @for (todo of todos_sig(); track todo.id) {
+      <article class="card" [class.done]="todo.completed">
         <div class="card-row">
-          <button type="button" class="expand-btn" (click)="toggleDescription(todo.id); $event.stopPropagation()">
+          <div class="card-title">{{ todo.name }}</div>
+          @if (todo.description) {
+          <button type="button" class="expand-btn" (click)="toggleDescription(todo.id)"
+            [attr.aria-expanded]="!!expanded_sig()[todo.id]"
+            [attr.title]="expanded_sig()[todo.id] ? 'Show less' : 'Show more'">
             {{ expanded_sig()[todo.id] ? '▾' : '▸' }}
           </button>
-          <div class="card-title" [style.text-decoration]="todo.completed ? 'line-through' : 'none'">{{ todo.name }}
-          </div>
+          }
         </div>
 
-        @if (expanded_sig()[todo.id]) {
-        <div class="card-desc">{{ todo.description }}</div>
+        @if (todo.description) {
+        <div class="card-desc" [class.clamped]="!expanded_sig()[todo.id]">{{ todo.description }}</div>
         }
 
         <div class="card-actions">
           <label class="card-complete">
-            <input type="checkbox" (click)="updateTodoCompleted(todo); $event.stopPropagation()"
-              [checked]="todo.completed" />
+            <input type="checkbox" (click)="updateTodoCompleted(todo)" [checked]="todo.completed" />
             Completed
           </label>
-          <button type="button" class="delete-btn"
-            (click)="deleteTodo(todo.id); $event.stopPropagation()">Delete</button>
+          <span class="spacer"></span>
+          <button type="button" class="edit-btn" (click)="openEditDialog(todo)">Edit</button>
+          <button type="button" class="delete-btn" (click)="deleteTodo(todo.id)">Delete</button>
         </div>
       </article>
       }
     </div>
     } @else if (!loading_sig()) {
-    <p>Your todo list is empty.</p>
+    <p class="status">Your todo list is empty.</p>
     }
-
-    <!-- Add form moved to modal dialog -->
   </main>
 </div>

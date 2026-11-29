@@ -12,6 +12,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatListModule } from '@angular/material/list';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { debounceTime } from 'rxjs';
+import { TodosModernDialogComponent } from '../todos-modern/todos-modern-dialog';
 
 interface TodoForm {
   name: FormControl<string>;
@@ -54,10 +55,10 @@ export class TodosComponent implements OnInit {
 
     this.form = this.fb.group<TodoForm>({
       name: this.fb.control(draft?.name || '', {
-        validators: [Validators.required, Validators.maxLength(100)]
+        validators: [Validators.required, Validators.maxLength(100), Validators.pattern(/\S/)]
       }),
       description: this.fb.control(draft?.description || '', {
-        validators: [Validators.required, Validators.maxLength(500)]
+        validators: [Validators.maxLength(500)]
       })
     });
 
@@ -99,19 +100,20 @@ export class TodosComponent implements OnInit {
   addTodo() {
     if (this.form.invalid) return;
 
-    const { name, description } = this.form.value;
+    const name = this.form.value.name!.trim();
+    const description = this.form.value.description?.trim() ?? '';
     this.form.reset();
-    // Create a temporary optimistic todo
-    const tempId = Date.now();
+    // Create a temporary optimistic todo (negative id = not saved yet, see isPending)
+    const tempId = -Date.now();
     const optimisticTodo: Todo = {
       id: tempId,
-      name: name!,
-      description: description!,
+      name,
+      description,
       completed: false,
-      createdAt: tempId.toString()
+      createdAt: new Date().toISOString()
     };
 
-    this.todos_sig.update(list => [...list, optimisticTodo]);
+    this.todos_sig.update(list => [optimisticTodo, ...list]);
 
     /**
     // Fire the request
@@ -119,8 +121,8 @@ export class TodosComponent implements OnInit {
     // On error, Roll back optimistic update
      */
     this.todosService.createTodo({
-      name: name!,
-      description: description!,
+      name,
+      ...(description ? { description } : {}),
       completed: false
     }).subscribe({
       next: (newTodo: Todo) => {
@@ -136,8 +138,22 @@ export class TodosComponent implements OnInit {
     });
   }
 
+  /** True while an optimistically-added todo is waiting for its real id from the backend. */
+  isPending(todo: Todo): boolean {
+    return todo.id < 0;
+  }
+
+  editTodo(todo: Todo): void {
+    if (this.isPending(todo)) return;
+    this.dialog.open(TodosModernDialogComponent, { data: { todo } })
+      .afterClosed().subscribe((updated: Todo | null) => {
+        if (updated) this.todos_sig.update(list => list.map(t => t.id === updated.id ? updated : t));
+      });
+  }
+
   updateTodoCompleted(todo: Todo): void {
-    this.todosService.updateTodoCompleted(todo.id, !todo.completed).subscribe({
+    if (this.isPending(todo)) return;
+    this.todosService.toggleTodoCompleted(todo.id).subscribe({
       next: (updated) => {
         if (!updated) return;
         this.todos_sig.update(list => list.map(t => t.id === updated.id ? updated : t));
@@ -148,6 +164,7 @@ export class TodosComponent implements OnInit {
 
   deleteTodo(id: number): void {
     const todo = this.todos_sig().find(t => t.id === id);
+    if (!todo || this.isPending(todo)) return;
     this.dialog.open(ConfirmDeleteDialogComponent, {
       data: { itemName: todo?.name || 'this todo' },
     }).afterClosed().subscribe(result => {

@@ -28,3 +28,9 @@ mat-progress-bar {
   width: 100%;
   z-index: 1000;
 }
+/* Highlights the current page inside the Todos and mobile menus (menus render in an overlay) */
+::ng-deep .mat-mdc-menu-item.active-menu-item {
+  font-weight: 600;
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+}
