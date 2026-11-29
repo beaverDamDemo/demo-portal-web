@@ -1,6 +1,30 @@
-<div class="max-w-3xl mx-auto p-6 rounded-lg">
-  <main id="todolist" class="p-6">
+<div class="max-w-3xl mx-auto sm:p-6">
+  <main id="todolist">
     <h2 class="text-2xl font-semibold mb-4 text-center">📝 Todo List</h2>
+    <form [formGroup]="form" (ngSubmit)="addTodo()" class="form mb-6">
+      <mat-form-field class="full-width">
+        <mat-label>Name</mat-label>
+        <input matInput formControlName="name" placeholder="Enter name" (keydown.enter)="addTodo()" />
+        @if (form.controls.name.touched && form.controls.name.invalid) {
+        <mat-error>
+          Name is required.
+        </mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field class="full-width">
+        <mat-label>Description (optional)</mat-label>
+        <textarea matInput formControlName="description" placeholder="Enter description" rows="4">
+        </textarea>
+        @if (form.controls.description.touched && form.controls.description.invalid) {
+        <mat-error>
+          Description is too long (max 500 characters).
+        </mat-error>
+        }
+      </mat-form-field>
+      <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid" class="full-width">
+        Add Todo
+      </button>
+    </form>
     @if (loading_sig()) {
     <div class="loader-wrapper">
       <div class="loader" role="status" aria-live="polite">
@@ -12,8 +36,8 @@
 
     @if (todos_sig().length > 0) {
     <ul class="space-y-2">
-      @for (todo of todos_sig(); track $index) {
-      <li [class.done]="todo.completed" class="flex items-center justify-between p-2 border rounded">
+      @for (todo of todos_sig(); track todo.id) {
+      <li [class.done]="todo.completed" [class.pending]="isPending(todo)" class="flex items-center justify-between p-2 border rounded">
         <div class="label w-full" (click)="toggleDescription(todo.id)">
           <div class="label-row flex items-center justify-between">
             <div class="flex items-center gap-2">
@@ -31,11 +55,15 @@
           }
         </div>
         <div class="actions flex gap-2">
-          <button class="btn-picto" type="button" (click)="updateTodoCompleted(todo); $event.stopPropagation()"
+          <button class="btn-picto" type="button" (click)="updateTodoCompleted(todo); $event.stopPropagation()" [disabled]="isPending(todo)"
             [attr.aria-label]="todo.completed" [attr.title]="todo.completed ? 'Undone' : 'Completed'">
             <mat-icon>{{ todo.completed ? 'check_box' : 'check_box_outline_blank' }}</mat-icon>
           </button>
-          <button class="btn-picto" type="button" (click)="deleteTodo(todo.id); $event.stopPropagation()"
+          <button class="btn-picto" type="button" (click)="editTodo(todo); $event.stopPropagation()" [disabled]="isPending(todo)"
+            aria-label="Edit" title="Edit">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button class="btn-picto" type="button" (click)="deleteTodo(todo.id); $event.stopPropagation()" [disabled]="isPending(todo)"
             aria-label="Delete" title="Delete">
             <mat-icon>delete</mat-icon>
           </button>
@@ -50,29 +78,5 @@
     <!-- <app-toggle-button *ngIf="todo.length > 0" [label]="'Move done items at the end?'" name="todosort"
       (clicked)="clickOnToggle()">
     </app-toggle-button> -->
-    <form [formGroup]="form" (ngSubmit)="addTodo()" class="form mt-6">
-      <mat-form-field class="full-width">
-        <mat-label>Name</mat-label>
-        <input matInput formControlName="name" placeholder="Enter name" (keydown.enter)="addTodo()" />
-        @if (form.controls.name.touched && form.controls.name.invalid) {
-        <mat-error>
-          Name is required.
-        </mat-error>
-        }
-      </mat-form-field>
-      <mat-form-field class="full-width">
-        <mat-label>Description</mat-label>
-        <textarea matInput formControlName="description" placeholder="Enter description" rows="4">
-        </textarea>
-        @if (form.controls.description.touched && form.controls.description.invalid) {
-        <mat-error>
-          Description is required.
-        </mat-error>
-        }
-      </mat-form-field>
-      <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid" class="full-width">
-        Add Todo
-      </button>
-    </form>
   </main>
 </div>

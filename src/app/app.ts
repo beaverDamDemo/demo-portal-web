@@ -8,12 +8,13 @@ import { MatIconModule } from '@angular/material/icon';
 import { Theme, ThemeService } from './services/theme-service';
 import { AuthService } from './services/auth.service';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatMenuModule } from '@angular/material/menu';
 
 import { environment } from '../environments/environment';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterModule, MatToolbarModule, MatDividerModule, MatButtonModule, MatIconModule, MatProgressBarModule],
+  imports: [RouterOutlet, RouterModule, MatToolbarModule, MatDividerModule, MatButtonModule, MatIconModule, MatProgressBarModule, MatMenuModule],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
@@ -81,6 +82,11 @@ export class App implements OnInit {
 
   toggleTheme() {
     this.themeService.toggleTheme();
+  }
+
+  isTodosActive(): boolean {
+    const path = this.router.url.split(/[?#]/)[0];
+    return path === '/todos' || path === '/todos-modern';
   }
 
   isActive(url: string): boolean {

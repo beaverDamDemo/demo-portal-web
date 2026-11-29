@@ -1,20 +1,11 @@
-.dialog-root {
-  color: #000;
-  background: #fff;
-  padding: 12px;
-}
-
-.dialog-root .field {
-  margin-bottom: 8px;
-}
-
-.dialog-root .actions {
+.dialog-content {
   display: flex;
-  gap: 8px;
-  justify-content: flex-end;
+  flex-direction: column;
+  gap: 4px;
+  min-width: min(420px, 80vw);
+  padding-top: 8px !important;
 }
 
-.dialog-root .error {
-  color: #900;
-  font-size: 12px;
+.full-width {
+  width: 100%;
 }

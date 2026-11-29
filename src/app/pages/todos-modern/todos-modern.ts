@@ -5,6 +5,7 @@ import { Todo } from '../../interfaces/todo.interface';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
+import { ConfirmDeleteDialogComponent } from '../../components/confirm-delete-dialog/confirm-delete-dialog';
 
 @Component({
   selector: 'app-todos-modern',
@@ -33,9 +34,18 @@ export class TodosModernComponent implements OnInit {
     import('./todos-modern-dialog').then(m => {
       const dialogRef = this.dialog.open(m.TodosModernDialogComponent as any);
       dialogRef.afterClosed().subscribe((created: Todo | null) => {
-        if (created) this.todos_sig.update(list => [...list, created]);
+        if (created) this.todos_sig.update(list => [created, ...list]);
       });
     }).catch(err => console.error('Failed to open add-todo dialog', err));
+  }
+
+  openEditDialog(todo: Todo) {
+    import('./todos-modern-dialog').then(m => {
+      const dialogRef = this.dialog.open(m.TodosModernDialogComponent as any, { data: { todo } });
+      dialogRef.afterClosed().subscribe((updated: Todo | null) => {
+        if (updated) this.todos_sig.update(list => list.map(t => t.id === updated.id ? updated : t));
+      });
+    }).catch(err => console.error('Failed to open edit-todo dialog', err));
   }
 
   loadTodos(): void {
@@ -68,7 +78,7 @@ export class TodosModernComponent implements OnInit {
   // no inline add; use dialog
 
   updateTodoCompleted(todo: Todo): void {
-    this.todosService.updateTodoCompleted(todo.id, !todo.completed).subscribe({
+    this.todosService.toggleTodoCompleted(todo.id).subscribe({
       next: (updated) => {
         if (!updated) return;
         this.todos_sig.update(list => list.map(t => t.id === updated.id ? updated : t));
@@ -79,13 +89,17 @@ export class TodosModernComponent implements OnInit {
 
   deleteTodo(id: number): void {
     const todo = this.todos_sig().find(t => t.id === id);
-    const confirm = window.confirm(`Delete "${todo?.name || 'this todo'}"?`);
-    if (!confirm) return;
-    this.todosService.deleteTodo(id).subscribe({
-      next: () => {
-        this.todos_sig.update(list => list.filter(t => t.id != id));
-      },
-      error: (err) => console.error('Failed to delete todo', err)
+    this.dialog.open(ConfirmDeleteDialogComponent, {
+      data: { itemName: todo?.name || 'this todo' },
+    }).afterClosed().subscribe(confirmed => {
+      if (!confirmed) return;
+      this.todosService.deleteTodo(id).subscribe({
+        next: () => this.todos_sig.update(list => list.filter(t => t.id !== id)),
+        error: (err) => {
+          console.error('Failed to delete todo', err);
+          this._snackBar.open('Failed to delete todo', 'Close', { panelClass: ['snackbar-error'], duration: 8000 });
+        }
+      });
     });
   }
 }

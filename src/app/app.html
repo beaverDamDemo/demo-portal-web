@@ -4,7 +4,8 @@
       <a routerLink="/" class="text-lg font-semibold">
         <img src="logo-transparent-bgr.png" alt="Logo" class="inline h-8 ml-2" />
       </a>
-      <div class="flex items-center gap-2">
+      <!-- Desktop navigation -->
+      <nav class="hidden lg:flex items-center gap-2" aria-label="Main">
         <!-- <button mat-stroked-button routerLink="/cars" routerLinkActive="active-link"
           [routerLinkActiveOptions]="{ exact: true }" [disabled]="isActive('/cars')">
           Cars
@@ -24,14 +25,16 @@
           Login
         </button>
         } @else if (authService.currentUserSig()) {
-        <button mat-stroked-button routerLink="/todos" routerLinkActive="active-link"
-          [routerLinkActiveOptions]="{ exact: true }">
+        <button mat-stroked-button [matMenuTriggerFor]="todosMenu" [class.active-link]="isTodosActive()">
           Todos
+          <mat-icon iconPositionEnd>arrow_drop_down</mat-icon>
         </button>
-        <button mat-stroked-button routerLink="/todos-modern" routerLinkActive="active-link"
-          [routerLinkActiveOptions]="{ exact: true }">
-          Todos (modern)
-        </button>
+        <mat-menu #todosMenu="matMenu">
+          <a mat-menu-item routerLink="/todos" routerLinkActive="active-menu-item"
+            [routerLinkActiveOptions]="{ exact: true }">Classic</a>
+          <a mat-menu-item routerLink="/todos-modern" routerLinkActive="active-menu-item"
+            [routerLinkActiveOptions]="{ exact: true }">Modern</a>
+        </mat-menu>
         <button mat-stroked-button routerLink="/profile" routerLinkActive="active-link"
           [routerLinkActiveOptions]="{ exact: true }">
           {{ authService.currentUserSig() }}'s Profile
@@ -46,6 +49,48 @@
             {{ currentTheme === "dark" ? "dark_mode" : "light_mode" }}
           </mat-icon>
         </button>
+      </nav>
+
+      <!-- Mobile navigation -->
+      <div class="flex lg:hidden items-center gap-1">
+        <button mat-icon-button (click)="toggleTheme()" aria-label="Toggle theme">
+          <mat-icon>{{ currentTheme === "dark" ? "dark_mode" : "light_mode" }}</mat-icon>
+        </button>
+        <button mat-icon-button [matMenuTriggerFor]="mobileMenu" aria-label="Open menu">
+          <mat-icon>menu</mat-icon>
+        </button>
+        <mat-menu #mobileMenu="matMenu" xPosition="before">
+          <a mat-menu-item routerLink="/ljubljana-venice-to-thailand" routerLinkActive="active-menu-item"
+            [routerLinkActiveOptions]="{ exact: true }">
+            <mat-icon>flight</mat-icon><span>Fly to TH</span>
+          </a>
+          <a mat-menu-item routerLink="/pilot-tower-sockets" routerLinkActive="active-menu-item"
+            [routerLinkActiveOptions]="{ exact: true }">
+            <mat-icon>cable</mat-icon><span>Socket example</span>
+          </a>
+          @if (authService.currentUserSig() === null) {
+          <a mat-menu-item routerLink="/login" routerLinkActive="active-menu-item"
+            [routerLinkActiveOptions]="{ exact: true }">
+            <mat-icon>login</mat-icon><span>Login</span>
+          </a>
+          } @else if (authService.currentUserSig()) {
+          <a mat-menu-item routerLink="/todos" routerLinkActive="active-menu-item"
+            [routerLinkActiveOptions]="{ exact: true }">
+            <mat-icon>checklist</mat-icon><span>Todos (classic)</span>
+          </a>
+          <a mat-menu-item routerLink="/todos-modern" routerLinkActive="active-menu-item"
+            [routerLinkActiveOptions]="{ exact: true }">
+            <mat-icon>dashboard</mat-icon><span>Todos (modern)</span>
+          </a>
+          <a mat-menu-item routerLink="/profile" routerLinkActive="active-menu-item"
+            [routerLinkActiveOptions]="{ exact: true }">
+            <mat-icon>person</mat-icon><span>{{ authService.currentUserSig() }}'s Profile</span>
+          </a>
+          <button mat-menu-item (click)="authService.logout()">
+            <mat-icon>logout</mat-icon><span>Logout</span>
+          </button>
+          }
+        </mat-menu>
       </div>
     </mat-toolbar>
   </header>
