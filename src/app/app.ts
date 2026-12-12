@@ -7,6 +7,7 @@ import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { Theme, ThemeService } from './services/theme-service';
 import { AuthService } from './services/auth.service';
+import { ProfileService } from './services/profile.service';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatMenuModule } from '@angular/material/menu';
 
@@ -24,6 +25,7 @@ export class App implements OnInit {
   private readonly themeService = inject(ThemeService);
   private readonly http = inject(HttpClient);
   public readonly authService = inject(AuthService);
+  public readonly profileService = inject(ProfileService);
   currentYear = new Date().getFullYear();
   loading = false;
   isProduction = environment.production;

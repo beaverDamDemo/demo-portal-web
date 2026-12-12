@@ -1,18 +1,15 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { BehaviorSubject, Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { AuthFormValue } from '../interfaces/authFormValue.interface';
-import { UserAuthInterface, UserInterface } from '../interfaces/user.interface';
+import { UserAuthInterface } from '../interfaces/user.interface';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
   currentUserSig = signal<string | null>(null);
-  private stateItem = new BehaviorSubject<any | null>(null);
-  stateItem$ = this.stateItem.asObservable();
 
   private API_URL = environment.API_URL;
 
@@ -71,13 +68,5 @@ export class AuthService {
     localStorage.removeItem('token');
     this.currentUserSig.set(null);
     this.router.navigate(['/']);
-  }
-
-  get(): Observable<UserInterface | null> {
-    return this.http.get<UserInterface>(`${this.API_URL}/auth/profile`);
-  }
-
-  SetState(item: any) {
-    this.stateItem.next(item);
   }
 }

@@ -21,6 +21,25 @@ main {
   }
 }
 
+.profile-button {
+  max-width: 220px;
+
+  .profile-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.header-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
 mat-progress-bar {
   position: fixed;
   top: 0;

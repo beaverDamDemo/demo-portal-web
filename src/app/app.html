@@ -35,9 +35,14 @@
           <a mat-menu-item routerLink="/todos-modern" routerLinkActive="active-menu-item"
             [routerLinkActiveOptions]="{ exact: true }">Modern</a>
         </mat-menu>
-        <button mat-stroked-button routerLink="/profile" routerLinkActive="active-link"
+        <button mat-stroked-button class="profile-button" routerLink="/profile" routerLinkActive="active-link"
           [routerLinkActiveOptions]="{ exact: true }">
-          {{ authService.currentUserSig() }}'s Profile
+          @if (profileService.profile()?.avatarUrl; as avatarUrl) {
+          <img class="header-avatar" [src]="avatarUrl" alt="" />
+          } @else {
+          <mat-icon>account_circle</mat-icon>
+          }
+          <span class="profile-name">{{ profileService.displayName() }}</span>
         </button>
         <button mat-flat-button class="logout-button" (click)="authService.logout()" aria-label="Log out">
           <mat-icon>logout</mat-icon>
@@ -84,7 +89,7 @@
           </a>
           <a mat-menu-item routerLink="/profile" routerLinkActive="active-menu-item"
             [routerLinkActiveOptions]="{ exact: true }">
-            <mat-icon>person</mat-icon><span>{{ authService.currentUserSig() }}'s Profile</span>
+            <mat-icon>person</mat-icon><span>{{ profileService.displayName() }}</span>
           </a>
           <button mat-menu-item (click)="authService.logout()">
             <mat-icon>logout</mat-icon><span>Logout</span>
